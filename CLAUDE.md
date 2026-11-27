@@ -102,6 +102,22 @@ Every alert email ends with `/lognorth:investigate <path or issue hash>`, a
 command of the agent plugin in `plugin/`. Keep the tool names in sync with that
 plugin's skill and with the `lognorth` command.
 
+### Shadow launches
+
+New work ships dark: behind an env flag that is off by default, so an install
+that does not set it behaves as before. The flag goes when the work ships.
+
+- `LOGNORTH_AGENTS=true` (`config.AgentsOn`, units 1 to 3 of
+  `docs/plans/2026-11-27-agents-sensors-robots-design.md`). `/otel/v1/traces`
+  keeps the spans with `gen_ai.*` attributes as events
+  (`internal/http/otel_traces.go`): the span name is `context.operation`, the
+  conversation id (else the trace) is the trace id, and the prompts and
+  answers are dropped. An event with `context.operation` and no path keys its
+  endpoint on the operation (`events.OperationKey`); a request keeps its
+  path. Off, `/otel/v1/traces` drops every span, as before.
+- Turn a flag on for our own servers only, under `env:` in
+  `~/Code/services/<app>/chasen.yml`, after the release that has the code.
+
 ### Install
 
 New installs run on Chasen (chasenhq.com). `install.sh` is the script behind

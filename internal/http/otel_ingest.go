@@ -25,27 +25,9 @@ import (
 // OtelIngestAction handles POST /v1/logs
 // Accepts OTLP HTTP/protobuf log exports (the default for all OTel SDKs).
 func OtelIngestAction(ctx *cartridge.Context) error {
-	db := ctx.DB()
-
-	// Auth via Authorization header (set via OTEL_EXPORTER_OTLP_HEADERS)
-	authHeader := ctx.Get("Authorization")
-	apiKey := strings.TrimPrefix(authHeader, "Bearer ")
-	if apiKey == "" {
-		return ctx.Status(http.StatusUnauthorized).JSON(cartridge.Map{
-			"error": "API key required",
-		})
-	}
-
-	validatedKey, err := apikeys.ValidateAppKey(db, apiKey)
-	if err != nil {
-		return ctx.Status(http.StatusUnauthorized).JSON(cartridge.Map{
-			"error": "Invalid API key",
-		})
-	}
-
-	body, err := ingestBody(ctx)
-	if err != nil {
-		return rejectBody(ctx, err)
+	validatedKey, body, answered, err := otelExport(ctx)
+	if answered {
+		return err
 	}
 
 	// Decode protobuf
@@ -101,6 +83,32 @@ func OtelIngestAction(ctx *cartridge.Context) error {
 	}
 
 	return ctx.Status(http.StatusOK).JSON(cartridge.Map{"created": len(toStore)})
+}
+
+// otelExport checks the app key of an OTLP export and reads its body. The key
+// comes in the Authorization header (OTEL_EXPORTER_OTLP_HEADERS). When
+// answered is true, it has answered the request, and err is what the handler
+// returns.
+func otelExport(ctx *cartridge.Context) (key *apikeys.APIKey, body []byte, answered bool, err error) {
+	apiKey := strings.TrimPrefix(ctx.Get("Authorization"), "Bearer ")
+	if apiKey == "" {
+		return nil, nil, true, ctx.Status(http.StatusUnauthorized).JSON(cartridge.Map{
+			"error": "API key required",
+		})
+	}
+
+	key, err = apikeys.ValidateAppKey(ctx.DB(), apiKey)
+	if err != nil {
+		return nil, nil, true, ctx.Status(http.StatusUnauthorized).JSON(cartridge.Map{
+			"error": "Invalid API key",
+		})
+	}
+
+	body, err = ingestBody(ctx)
+	if err != nil {
+		return nil, nil, true, rejectBody(ctx, err)
+	}
+	return key, body, false, nil
 }
 
 // maxOtelRecordsPerRequest sits above the OpenTelemetry Collector's default

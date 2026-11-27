@@ -236,7 +236,8 @@ func MountRoutes(server *cartridge.Server) {
 	// OpenTelemetry OTLP HTTP/protobuf endpoints
 	// SDKs need: OTEL_EXPORTER_OTLP_ENDPOINT=https://logs.yoursite.com/otel
 	server.Post("/otel/v1/logs", lbhttp.OtelIngestAction, apiConfig)
-	server.Post("/otel/v1/traces", lbhttp.OtelSinkAction, apiConfig)
+	// Traces keep only the spans of agents, while LOGNORTH_AGENTS is on.
+	server.Post("/otel/v1/traces", lbhttp.OtelTracesAction, apiConfig)
 	server.Post("/otel/v1/metrics", lbhttp.OtelSinkAction, apiConfig)
 
 	// MCP endpoint: the only way an agent reads the log. Authenticated with
