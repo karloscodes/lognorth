@@ -236,6 +236,17 @@ func (c *Config) IsDemo() bool {
 	return os.Getenv("LOGNORTH_DEMO") == "true"
 }
 
+// AgentsOn reports whether the agent work of the plan in
+// docs/plans/2026-11-27-agents-sensors-robots-design.md runs: agent spans on
+// /otel/v1/traces, and endpoints keyed on context.operation. It is off unless
+// LOGNORTH_AGENTS is "true", so an install that does not set it behaves as
+// before. The flag goes when the work ships. It is a function and reads only
+// the env var: GetConfig writes a private key file in development, and the
+// event processor calls this for each event.
+func AgentsOn() bool {
+	return os.Getenv("LOGNORTH_AGENTS") == "true"
+}
+
 // Reset clears the cached configuration; intended for tests
 func Reset() {
 	once = sync.Once{}

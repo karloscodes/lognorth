@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 
 	"lognorth/internal/alerts"
+	"lognorth/internal/config"
 	"lognorth/internal/events"
 	"lognorth/internal/settings"
 )
@@ -189,6 +190,14 @@ func moveEvent(db *gorm.DB, ie events.IngestedEvent) (*events.Event, string, str
 	path, endpoint := "", ""
 	if eventCtx != nil {
 		path, endpoint = eventCtx.Path, events.EndpointKey(eventCtx.Route, eventCtx.Path)
+		// Work with no path keys on its operation, and an issue lists the
+		// operation where a request lists its path. A request keeps its path
+		// even when it also sends an operation (a GraphQL operation name), so
+		// no existing endpoint changes its key. Off until LOGNORTH_AGENTS.
+		key := events.OperationKey(eventCtx.Operation)
+		if config.AgentsOn() && eventCtx.Path == "" && key != "" {
+			path, endpoint = key, key
+		}
 	}
 	return event, path, endpoint, err
 }

@@ -29,6 +29,18 @@ func EndpointKey(route, path string) string {
 	return normalizePath(path)
 }
 
+// OperationKey returns the endpoint of work that is not an HTTP request: its
+// operation, such as "execute_tool lookup_order" or "chat claude-sonnet-5-5",
+// with each word that is an id replaced by :id. An operation is a name, so an
+// id in it would make a new endpoint for each call.
+func OperationKey(operation string) string {
+	words := strings.Fields(operation)
+	for i, w := range words {
+		words[i] = normalizePath(w)
+	}
+	return strings.Join(words, " ")
+}
+
 var uuidSegment = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 
 // normalizePath replaces each id segment of a path with :id: all digits, a

@@ -75,6 +75,10 @@ type EventContext struct {
 	// Job fields
 	Job string `json:"job,omitempty"`
 
+	// Operation names work that is not an HTTP request: an agent's tool call
+	// or model call. It keys the event's endpoint (events.OperationKey).
+	Operation string `json:"operation,omitempty"`
+
 	// Common fields
 	Error       string            `json:"error,omitempty"`
 	Environment string            `json:"environment,omitempty"`
