@@ -641,6 +641,12 @@ Each unit ships alone, in its own commits, and is done when its check passes.
 Units 1 to 3 are LogNorth (apps and agents). Units 4 to 12 build the devices
 interface, and unit 12 is its home page.
 
+Each unit ships dark, behind an env flag that is off by default, so the
+current version keeps its behavior on every install that does not set it.
+Units 1 to 3 are behind `LOGNORTH_AGENTS=true` (`config.AgentsOn`). Our own
+servers turn a flag on in `~/Code/services/<app>/chasen.yml`. The flag goes
+when the unit ships to everyone.
+
 | # | Unit | Needs | Done when |
 |---|---|---|---|
 | 1 | **Agent spans.** `/otel/v1/traces` keeps the spans with `gen_ai.*` attributes as events. An event with no path keys on `context.operation` | | an OTel GenAI agent's tool calls and model calls show on the endpoints page, with p95 and failures |
