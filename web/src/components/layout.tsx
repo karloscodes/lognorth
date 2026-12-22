@@ -53,7 +53,7 @@ function FeedbackPanel({ onClose }: { onClose: () => void }) {
         <p className="text-text">Something broken or an idea?</p>
       </div>
       <div className="mt-3 flex flex-col gap-1">
-        <a href="mailto:karloscodes@suppyhq.com?subject=LogNorth feedback" className="font-bold hover:underline">email me →</a>
+        <a href="mailto:carlos@karloscodes.com?subject=LogNorth feedback" className="font-bold hover:underline">email me →</a>
         <a href="https://github.com/karloscodes/karloscodes/issues/new/choose" target="_blank" rel="noopener noreferrer" className="text-subtle hover:text-foreground hover:underline">open an issue →</a>
       </div>
       <button onClick={onClose} className="absolute right-3 top-2 text-xs text-dim hover:text-foreground">esc</button>
